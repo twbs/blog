@@ -15,12 +15,9 @@ import PostSeries from '../../../components/shortcodes/PostSeries.astro'
 
 <PostSeries current="utilities" />
 
-The utility API has been updated to make things more approachable, allow for more types of selectors and utilities, and more.
+Bootstrap 6 gives responsive and state utilities a common prefix syntax and moves utilities into their own cascade layer. There are new classes for layout, typography, and color, too.
 
-- Utilities are now scoped to the highest `@layer` in our CSS, ensuring they always apply to elements and components without needing `!important`.
-- Speaking of, `!important` is no longer globally added to all utilities. As it’s no longer required, you can now optionally add it on a per-utility basis.
-
-Those two bullets are one causal chain, and it resolves a long-standing complaint. Utilities live in the last layer we declare, so they beat components in the cascade by position rather than by force. Because they win anyway, we could drop `!important` entirely. And because `!important` is gone, you can now override a utility with a plain class of your own—something v5 made nearly impossible.
+Utilities live in Bootstrap’s last CSS layer, so normal utility declarations take precedence over normal component styles in earlier layers. We dropped the global `!important` flag and made it a per-utility option. You can now override a normal utility declaration with an unlayered rule in your own stylesheet.
 
 The API itself picked up several new options:
 
@@ -37,7 +34,7 @@ We’ve also added several new utilities:
 - **Child spacing:** `.space-x-*` and `.space-y-*` for spacing between children, and `.divide-x` / `.divide-y` for borders between them—no more `:last-child` overrides.
 - **Sizing:** `.min-w-*` and `.min-h-*` are new, `.mw-*` / `.mh-*` are renamed to `.max-w-*` / `.max-h-*`, and width and height now accept `min-content`, `max-content`, `fit-content`, and a fixed `.w-1` through `.w-12` scale.
 - **Type:** `.text-xs` through `.text-6xl` set font size and line height together, and `.text-balance` and `.text-pretty` join the text-wrap utilities.
-- **Color:** `.text-*` becomes `.fg-*`, joined by `.fg-emphasis-*`, `.fg-contrast-*`, `.bg-subtle-*`, and `.bg-muted-*`, plus `.theme-contrast` and friends for pulling a single pairing token.
+- **Color:** text color classes such as `.text-primary` become `.fg-primary`, joined by `.fg-emphasis-*`, `.fg-contrast-*`, `.bg-subtle-*`, and `.bg-muted-*`, plus `.theme-contrast` and friends for pulling a single pairing token.
 - **Shadows:** new `.shadow-xs` and `.shadow-xl` sizes, layered multi-stop shadows for a more natural falloff, and `.shadow-{color}` and `.shadow-opacity-*` to re-tint them. They set non-inheriting local variables, so a colored shadow never leaks into a nested `.shadow-*` element.
 - **Borders:** `.border-keyline` for a hairline `.5px` border on high-density displays, plus `.border-subtle-*`.
 
@@ -70,7 +67,11 @@ parent instead of on every child:
   <li class="px-3 py-2 bg-1 rounded-5">Gaps between, not after</li>
 </ul>`} />
 
-Two of these changes will alter existing designs without any class renames to warn you. First, the spacing scale grew from six steps to ten for finer control, and the keys shifted in the process—`.p-3` used to be `1rem` and is now `0.75rem`. Second, the font size utilities flipped: `.fs-1` through `.fs-6` (which counted *down* in size) are replaced by `.fs-xs` through `.fs-6xl` (which count up), with `clamp()` on the larger steps for responsive scaling. `.display-1` through `.display-6` and `.lead` are gone as well; pair a size utility with a weight utility instead, like `.fs-6xl .fw-light` for the old `.display-1`.
+Check existing spacing when you migrate. The default scale now runs from zero through 12, and the values behind familiar classes changed. For example, `.p-3` goes from `1rem` in v5 to `0.5rem` in Alpha 2. Use `.p-5` to keep `1rem` with the default scale.
+
+Font sizes now run from `.fs-xs` through `.fs-6xl`, with larger sizes using `clamp()`. Pair a size and weight utility, such as `.fs-6xl` and `.fw-light`, to replace a v5 display heading. Use the `.text-*` size scale when you want the utility to set line height as well.
+
+If you’re coming from Alpha 1, update color opacity classes such as `.bg-20` to `.bg-opacity-20`. Keep the state prefix when there is one, as in `.hover:underline-opacity-20`. [See the Alpha 2 migration notes.](https://getbootstrap.com/docs/6.0/guides/migration/#color-opacity-utilities)
 
 Spacing and border utilities also emit logical properties now. `.mt-3` sets `margin-block-start`, `.me-3` sets `margin-inline-end`, and `.border-end` sets `border-inline-end`. The class names are unchanged, but right-to-left layouts and vertical writing modes improve with no markup changes.
 
