@@ -3,25 +3,59 @@ author: mdo
 date: "2026-08-21T00:00:00Z"
 title: "Bootstrap 6: Grid system"
 category: Bootstrap 6
-description: Where the Bootstrap 6 grid system stands in the alpha.
+description: Native gutters, updated breakpoints, and a CSS Grid that responds to its container.
 keywords:
   - bootstrap
   - release
 draft: true
 ---
 
+import Example from '@twbs/bui/components/Example'
+import ResizableExample from '@twbs/bui/components/ResizableExample'
 import PostSeries from '../../../components/shortcodes/PostSeries.astro'
+
+Bootstrap 6 still has the flexbox grid you know from v5. In Alpha 2, its gutters use native CSS `gap`. We’ve also updated the larger breakpoints and enabled a second grid powered by CSS Grid and container queries.
 
 <PostSeries current="grid" />
 
-The grid system is the largest open question in the Bootstrap 6 alpha. This post is a placeholder while those decisions land.
+## Native gutters
 
-{/* TODO(grid): on hold pending grid system decisions. Do not rewrite around the
-    old container-query claim, which was wrong: the flexbox grid still uses
-    viewport media queries (`make-grid-columns()` calls `media-breakpoint-up()`),
-    while the opt-in CSS Grid (`.grid`, `.md:g-col-4`) is container-query driven
-    because `.grid` sets `container-type: inline-size`.
+Keep using `.row` and `.col-*` for flexbox layouts. Rows now set the space between columns with CSS `gap`, which removes the need for negative margins on the row and gutter padding on each column. Set the gutters with `.g-*`, `.gx-*`, or `.gy-*` so Bootstrap can account for that space in its column widths and offsets.
 
-    Also document here when this lands: lg 992 -> 1024, xl 1200 -> 1280 with a
-    1200 container, xxl renamed 2xl at 1536 with a 1440 container, and
-    `$grid-breakpoints` renamed to `$breakpoints`. */}
+<Example code={`<div class="row gx-5 gy-3">
+  <div class="col-12 md:col-8">
+    <div class="bg-1 rounded-3 p-3">Main content</div>
+  </div>
+  <div class="col-12 md:col-4">
+    <div class="bg-1 rounded-3 p-3">Sidebar</div>
+  </div>
+</div>`} />
+
+Those two columns stack below the `md` viewport breakpoint. At `md` and up, they share the row with a gutter between them. The new `md:col-8` spelling replaces `col-md-8` from v5.
+
+When you migrate, check nested rows and any custom padding on columns. Nested rows now sit inside their parent column’s content box. If you want space inside a column’s colored surface, add padding to an inner wrapper as shown above. You can also remove wrappers you added just to clip gutter overflow. [See the gutter migration notes.](https://getbootstrap.com/docs/6.0/guides/migration/#grid-gutters)
+
+## Updated breakpoints
+
+The `xs` through `md` breakpoints stay the same. Here’s what changed at the larger sizes.
+
+| Breakpoint | v5 minimum | v6 minimum | v6 container max width |
+| --- | --- | --- | --- |
+| `lg` | 992px | 1024px | 960px |
+| `xl` | 1200px | 1280px | 1200px |
+| `2xl` (formerly `xxl`) | 1400px | 1536px | 1440px |
+
+If you customize the breakpoints in Sass, use `$breakpoints` in place of `$grid-breakpoints`. If you use `xxl` classes, switch to the `2xl:` prefix. For example, `.col-xxl-4` becomes `.2xl:col-4`. [See the full breakpoint scale.](https://getbootstrap.com/docs/6.0/layout/breakpoints/)
+
+## CSS Grid responds to its container
+
+Both grids are enabled by default. Start a CSS Grid layout with `.grid` and size its children with `.g-col-*`. Each `.grid` is a query container, so its responsive column classes use its own width. That’s handy for a group of cards that can appear in a sidebar or fill the page.
+
+<ResizableExample code={`<div class="grid">
+  <div class="g-col-12 sm:g-col-6 bg-1 rounded-3 p-3">First card</div>
+  <div class="g-col-12 sm:g-col-6 bg-1 rounded-3 p-3">Second card</div>
+</div>`} />
+
+Drag the handle to resize the grid. The cards sit side by side once the grid reaches `576px`. A flexbox row with `.sm:col-6` would switch at a viewport width of `576px`, even if you put it in a narrow sidebar.
+
+See the [flexbox grid](https://getbootstrap.com/docs/6.0/layout/grid/) and [CSS Grid docs](https://getbootstrap.com/docs/6.0/layout/css-grid/) for more examples and Sass options.

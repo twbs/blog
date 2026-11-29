@@ -1,0 +1,11 @@
+---
+interface Props {
+  type?: 'danger' | 'info' | 'warning'
+}
+
+const { type = 'info' } = Astro.props
+---
+
+<div class={`bd-callout bd-callout-${type}`}>
+  <slot />
+</div>

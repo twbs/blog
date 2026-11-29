@@ -1,0 +1,149 @@
+---
+import Example from '@twbs/bui/components/Example'
+import { themeColors, themeColorTitle } from '../../libs/theme-colors'
+
+interface Props {
+  id: string
+  code: string[]
+}
+
+const { id, code } = Astro.props
+const defaultColor = 'primary'
+---
+
+<div class="bd-playground not-prose" data-theme-playground>
+  <div class="bd-playground-controls bg-1 p-3 fs-sm">
+    <div class="d-inline-flex flex-wrap gap-2 position-relative" role="group" aria-label="Theme color">
+      {
+        themeColors.map(color => (
+          <button
+            class:list={[
+              'bd-token-swatch',
+              `theme-${color}`,
+              'theme-contrast',
+              { selected: color === defaultColor }
+            ]}
+            type="button"
+            value={color}
+            aria-label={themeColorTitle(color)}
+            aria-pressed={color === defaultColor}
+          >
+            <svg class="bi" aria-hidden="true"><use href="#check2" /></svg>
+          </button>
+        ))
+      }
+      <div class="tooltip tooltip-instant bs-tooltip-top show swatch-tooltip" aria-hidden="true" hidden>
+        <div class="tooltip-arrow"></div>
+        <div class="tooltip-inner"></div>
+      </div>
+    </div>
+  </div>
+
+  <Example id={`${id}-preview`} code={code} />
+</div>
+
+<style>
+  .swatch-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 6px));
+  }
+
+  .swatch-tooltip[hidden] {
+    display: none;
+  }
+
+  .swatch-tooltip .tooltip-arrow {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .swatch-tooltip {
+      transition: translate 150ms ease-out;
+    }
+  }
+</style>
+
+<script>
+  for (const playground of document.querySelectorAll('[data-theme-playground]')) {
+    const preview = playground.querySelector('.bd-example > :first-child')
+    const classToken = [...playground.querySelectorAll('.astro-code .line:first-child span')]
+      .find(span => span.textContent?.startsWith('"theme-'))
+    const group = playground.querySelector<HTMLElement>('[role="group"]')
+    const tooltip = group?.querySelector<HTMLElement>('.swatch-tooltip')
+    const tooltipLabel = tooltip?.querySelector('.tooltip-inner')
+    const swatches = playground.querySelectorAll<HTMLButtonElement>('.bd-token-swatch')
+    let selected = playground.querySelector<HTMLButtonElement>('.bd-token-swatch.selected')
+    let hovered: HTMLButtonElement | null = null
+
+    if (!preview || !selected || !group || !tooltip || !tooltipLabel) {
+      continue
+    }
+
+    const showTooltip = (swatch: HTMLButtonElement | null) => {
+      if (!swatch) {
+        tooltip.hidden = true
+        return
+      }
+
+      tooltipLabel.textContent = swatch.getAttribute('aria-label')
+      tooltip.style.translate = `${swatch.offsetLeft + swatch.offsetWidth / 2}px ${swatch.offsetTop}px`
+      tooltip.hidden = false
+    }
+
+    group.addEventListener('pointerleave', () => {
+      hovered = null
+      showTooltip(group.querySelector<HTMLButtonElement>('.bd-token-swatch:focus-visible'))
+    })
+
+    group.addEventListener('focusout', event => {
+      const next = event.relatedTarget
+      if (!(next instanceof Node) || !group.contains(next)) {
+        showTooltip(hovered)
+      }
+    })
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        showTooltip(null)
+      }
+    })
+
+    for (const option of swatches) {
+      option.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') {
+          hovered = option
+          showTooltip(option)
+        }
+      })
+
+      option.addEventListener('focus', () => {
+        if (option.matches(':focus-visible')) {
+          showTooltip(option)
+        }
+      })
+
+      option.addEventListener('click', () => {
+        if (!selected || selected === option) {
+          return
+        }
+
+        const oldTheme = `theme-${selected.value}`
+        const newTheme = `theme-${option.value}`
+        preview.classList.replace(oldTheme, newTheme)
+        if (classToken?.textContent) {
+          classToken.textContent = classToken.textContent.replace(oldTheme, newTheme)
+        }
+        selected.classList.remove('selected')
+        selected.setAttribute('aria-pressed', 'false')
+        option.classList.add('selected')
+        option.setAttribute('aria-pressed', 'true')
+        selected = option
+      })
+    }
+  }
+</script>
