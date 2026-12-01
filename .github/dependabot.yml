@@ -22,6 +22,11 @@ updates:
     labels:
       - dependencies
     versioning-strategy: increase
+    ignore:
+      - dependency-name: "stylelint"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
     groups:
       production-dependencies:
         dependency-type: "production"
