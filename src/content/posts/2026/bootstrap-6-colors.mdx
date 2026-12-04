@@ -1,6 +1,6 @@
 ---
 author: mdo
-date: "2026-08-21T00:00:00Z"
+date: "2026-12-04T00:00:00Z"
 title: "Bootstrap 6: Expanded colors and revamped theming"
 category: Bootstrap 6
 description: Explore Bootstrap 6’s expanded palette, light and dark modes, and reusable component themes.
@@ -20,7 +20,7 @@ import Swatch from '../../../components/shortcodes/Swatch.astro'
 import ColorsGrid from '../../../components/shortcodes/ColorsGrid.astro'
 import ThemeColorsGrid from '../../../components/shortcodes/ThemeColorsGrid.astro'
 
-Bootstrap 6 ships with some super exciting color improvements—an expanded color palette, automatic light and dark modes, and a shared set of theme tokens for all components. You can now use the same theme class on a button, a badge, and an alert, or set it once on the container around them. This post is a deep dive into how it all fits together.
+Bootstrap 6 ships with some super exciting color improvements—an expanded color palette, automatic light and dark modes, and a shared set of theme tokens for components. You can now use the same theme class on a button, a badge, and an alert, or set it once on the container around them. This post is a deep dive into how it all fits together.
 
 <PostSeries current="colors" />
 
@@ -34,7 +34,7 @@ Here’s a look at all the colors in our default palette.
 
 Each base color is an `oklch()` value at stop `500`. The browser uses CSS’s native `color-mix()` function to make the lighter and darker stops, mixing with white and black by default. Bootstrap exposes the palette as CSS custom properties on `:root` and `:host`, so you can use a specific stop like `var(--bs-blue-500)` in your CSS. Those palette values stay fixed when the color mode changes.
 
-While all color generation happens live in the browser via CSS, you can still change the base colors and tune the mix colors, percentages, and interpolation space in Sass. [See how Bootstrap generates the palette.](https://getbootstrap.com/docs/6.0/customize/color/)
+Sass generates the token declarations, and the browser mixes the colors. You can tune the base colors, tint and shade percentages, mix colors, and interpolation space in Sass. [See how Bootstrap generates the palette.](https://getbootstrap.com/docs/6.0/customize/color/)
 
 We use these stops to build the theme colors. You can also use any stop directly in your CSS, like `color: var(--bs-violet-500)`. If you want a class like `.fg-violet-500`, use the [Utilities API to generate classes for the stops you need](https://getbootstrap.com/docs/6.0/customize/color/#generating-utilities).
 
@@ -60,7 +60,39 @@ Each built-in theme color defines nine roles. Some roles use a fixed palette val
 | `contrast` | Text color intended for the solid `bg` |
 </BsTable>
 
-You can modify these theme colors in Sass or CSS to create a custom theme palette. For example, to replace the full `primary` theme color in Sass, reset the values of its entries to your own color values. Be sure to use `light-dark()` to support light and dark color modes on devices. Try to stick to similar tints and shades as our default theme colors, too, for consistency and minimum contrast.
+## Theme pairings
+
+The theme utilities apply common foreground and background pairs together. Choose a theme color below to see how one `.theme-*` class supplies the tokens for all three treatments.
+
+<ThemePairings />
+
+Use `.theme-border` to add a border in the active theme color. It sets the border width, style, and color together. For finer control, use tokens such as `--bs-theme-bg-subtle` and `--bs-theme-fg` directly in your own CSS.
+
+Check the contrast of the combinations you use, especially after changing a token or adding opacity. Test text, borders that identify controls, and focus indicators in both modes. [See the accessibility guide.](https://getbootstrap.com/docs/6.0/getting-started/accessibility/#color-contrast)
+
+## Component theming
+
+Theme-aware components read the shared tokens set by `.theme-*` classes. Each component picks the roles it needs and falls back to its own defaults.
+
+```html
+<!-- Primary button in v5 -->
+<button type="button" class="btn btn-primary">Save changes</button>
+
+<!-- Primary button in v6 -->
+<button type="button" class="btn-solid theme-primary">Save changes</button>
+```
+
+In v5, classes like `.btn-primary` and `.btn-outline-primary` bundled style and color together. In v6, pick the style with `.btn-solid`, `.btn-outline`, `.btn-subtle`, or `.btn-text`, then add `.theme-primary` for the color. Put the theme class on a wrapper to pass the same tokens to multiple components.
+
+Change the theme below to recolor the buttons, badge, alert, and card. The button inside `.theme-reset` uses its component defaults. That’s useful when a nested control needs to keep its usual appearance inside a themed panel.
+
+<ThemeComponents />
+
+Each theme helper sets `--bs-theme-*` custom properties. For example, a solid badge reads `--bs-theme-bg` for its background and falls back to `--bs-badge-bg` when there’s no active theme. You can also add a brand color by extending `$theme-colors` in Sass. Bootstrap generates a matching `.theme-brand` helper from that entry.
+
+### Customize a theme color
+
+Here’s how to make violet your primary color. If you build Bootstrap from Sass, replace the `primary` entry in `$theme-colors`. Use `light-dark()` for roles that should adapt to the color scheme, and check contrast in both modes.
 
 ```scss
 @use "../node_modules/bootstrap/scss/bootstrap" with (
@@ -80,7 +112,7 @@ You can modify these theme colors in Sass or CSS to create a custom theme palett
 );
 ```
 
-If you’re using compiled CSS, override the generated tokens directly on `:root`:
+If you’re using compiled CSS, add the matching token overrides to `:root` in your stylesheet.
 
 ```css
 :root {
@@ -96,27 +128,17 @@ If you’re using compiled CSS, override the generated tokens directly on `:root
 }
 ```
 
-To remove a built-in theme color and its generated CSS, set the key to `null`:
+To remove an unused theme color and its generated CSS, set its key to `null` in Sass. Check where its tokens are used before removing it.
 
 ```scss
 @use "../node_modules/bootstrap/scss/bootstrap" with (
   $theme-colors: (
-    "primary": null
+    "info": null
   )
 );
 ```
 
 The Sass merge only goes one level deep, so changing a built-in theme requires the complete sub-map. [See the theme and Sass customization docs.](https://getbootstrap.com/docs/6.0/customize/theme/#customize-the-map)
-
-## Theme pairings
-
-The theme utilities apply common foreground and background pairs together. Choose a theme color below to see how one `.theme-*` class supplies the tokens for all three treatments.
-
-<ThemePairings />
-
-Use `.theme-border` to add a border in the active theme color. It sets the border width, style, and color together. For finer control, use tokens such as `--bs-theme-bg-subtle` and `--bs-theme-fg` directly in your own CSS.
-
-Check the contrast of the combinations you use, especially after changing a token or adding opacity. Test text, borders that identify controls, and focus indicators in both modes. [See the accessibility guide.](https://getbootstrap.com/docs/6.0/getting-started/accessibility/#color-contrast)
 
 ## Layer colors
 
@@ -145,7 +167,7 @@ The numbered backgrounds get darker as you move up the scale in light mode and l
 | --- | --- |
 | `.bg-body-tertiary` | `.bg-1` |
 | `.bg-body-secondary` | `.bg-2` |
-| `.bg-light` | Your choice of `.bg-1`, `.bg-2`, `.bg-3`, or `.bg-4` |
+| `.bg-light` | `.bg-1` or `.bg-2` for an adaptive surface, or `.bg-white` for a fixed light surface |
 | `.bg-dark` | `.bg-black`, or `data-bs-theme="dark"` with `.bg-body` (no exact shade match) |
 | `.bg-body` | `.bg-body` (unchanged) |
 </BsTable>
@@ -173,24 +195,23 @@ Here are some examples of how to use the new layer colors. [See the layer color 
 ## Color opacity
 
 <Callout type="info">
-  Heads up to early adopters—these class names changed in Alpha 2 to include `opacity` in their names to avoid collisions with width utilities. Replace `.bg-20`, `.fg-20`, and `.border-20` with `.bg-opacity-20`, `.fg-opacity-20`, and `.border-opacity-20`.
+  Heads up to early adopters. Alpha 2 adds `opacity` to these class names to distinguish them from layer colors and border widths. Replace `.bg-20`, `.fg-20`, and `.border-20` with `.bg-opacity-20`, `.fg-opacity-20`, and `.border-opacity-20`. Underline opacity follows the same pattern, so `.underline-20` becomes `.underline-opacity-20`.
 </Callout>
 
-Similar to v5, Bootstrap 6 includes the utilities to modify the alpha layer of foreground, background, and border colors. These updated utilities use native `color-mix()`, so you can also add custom CSS to create additional values. Like v5, these also first require the use of `.fg-*`, `.bg-*`, or `.border-*` utilities.
+Use the opacity utilities to adjust text, background, or border color. Pair each opacity class with a matching color utility on the same element, such as `.bg-primary`, `.fg-body`, or `.border-primary`. Bootstrap uses `color-mix()` to mix that color with transparency.
 
 <Example code={`<div class="bg-primary bg-opacity-20 border border-primary border-opacity-40 rounded-5 p-5">
     <h5 class="fg-body">Project settings</h5>
-    <p class="fg-body fg-opacity-50 mb-0">Changes apply to everyone on the team.</p>
+    <p class="fg-body fg-opacity-80 mb-0">Changes apply to everyone on the team.</p>
   </div>`} />
 
-Here the panel gets a 20% background and a 40% border. The second line uses 50% of the body text color. Each color utility supplies a local value, so a theme class such as `.theme-primary` by itself won’t supply the color for these opacity utilities. Use `.border` or another border style to make the border visible.
+Here the panel gets a 20% background and a 40% border. The second line uses the body text color at 80% opacity. Each color utility supplies a local value, so a theme class such as `.theme-primary` by itself won’t supply the color for these opacity utilities. Use `.border` or another border style to make the border visible.
 
-Each utility goes from `10` to `100` in increments of `10`. Pair the opacity class with a matching color utility on the same element. The `100` utility uses the source color directly. Each utility affects a single property, so you can fade a background or border while keeping the content fully opaque.
-
+Each family runs from `10` to `100` in steps of 10. The `100` utility uses the source color directly. Each utility affects a single property, so you can fade a background or border while keeping the content fully opaque.
 
 ## Automatic dark mode
 
-Bootstrap sets `color-scheme: light dark` at the root, so the browser follows the visitor’s preference. Set `data-bs-theme="light"` or `data-bs-theme="dark"` on `<html>` to choose a mode for the page, or on an element to choose a mode for its children. The attribute sets the color scheme. Add `.bg-body` and `.fg-body` when the children elements need their own surface and text colors.
+Bootstrap sets `color-scheme: light dark` at the root, so the browser follows the visitor’s preference. Set `data-bs-theme="light"` or `data-bs-theme="dark"` on `<html>` to choose a mode for the page, or on an element to choose a mode for its children. Add `.bg-body` and `.fg-body` when that part of the page needs its own surface and text colors.
 
 <Example code={`<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div class="theme-primary bg-body fg-body border rounded-3 p-3" data-bs-theme="light">
@@ -221,31 +242,11 @@ Here’s an example of the color modes in action. Both menus use `.theme-primary
 
 {/* When the blog upgrades to Alpha 3, switch the live examples to the new attribute and update this migration note to match. Check the site’s color mode selectors and shared demos at the same time. */}
 
-For a page-wide picker, see the [color mode switcher used in our docs](https://getbootstrap.com/docs/6.0/customize/color-modes/#javascript). For an individual embed, see the [color scheme utilities](https://getbootstrap.com/docs/6.0/utilities/color-scheme/).
-
-## Component theming
-
-Components now use the global theme classes to instead of component-specific ones. They intelligently select the appropriate theme keys and use fallback values to render default colors.
-
-```html
-<!-- Primary button in v5 -->
-<button type="button" class="btn btn-primary">Save changes</button>
-
-<!-- Primary button in v6 -->
-<button type="button" class="btn-solid theme-primary">Save changes</button>
-```
-
-Consider buttons in v6. Previously, a button used `.btn-primary` or `.btn-primary-outline` to set the color. In v6, buttons have multiple variant options—`.btn-solid`, `.btn-outline`, `.btn-subtle`, and `.btn-text`—to select the button style. They then use `.theme-primary` to supply the color. You can even use the same theme class on a wrapper to pass those tokens to theme-aware components inside it.
-
-Change the theme below to recolor the buttons, badge, alert, and card. The button inside `.theme-reset` uses its component defaults. That’s useful when a nested control needs to keep its usual appearance inside a themed panel.
-
-<ThemeComponents />
-
-Each theme helper sets `--bs-theme-*` custom properties. For example, a solid badge reads `--bs-theme-bg` for its background and falls back to `--bs-badge-bg` when there’s no active theme. You can add a brand color by extending `$theme-colors` in Sass. Bootstrap generates a matching `.theme-brand` helper from that entry. [See the Sass map and customization example.](https://getbootstrap.com/docs/6.0/customize/theme/#customize-the-map)
+For a color mode picker, see the [color mode switcher used in our docs](https://getbootstrap.com/docs/6.0/customize/color-modes/#javascript). For an individual embed, see the [color scheme utilities](https://getbootstrap.com/docs/6.0/utilities/color-scheme/).
 
 ## Migrating to v6
 
-To recap a few key architectural changes and some nomenclature updates when migrating your project to v6.
+Here are the color classes and CSS patterns to look for when upgrading from v5.
 
 <BsTable>
 | In v5 | In v6 |
@@ -257,7 +258,7 @@ To recap a few key architectural changes and some nomenclature updates when migr
 | `rgba(var(--bs-primary-rgb), .2)` for a translucent background | `color-mix(in oklch, var(--bs-primary-bg) 20%, transparent)` in CSS, or `class="bg-primary bg-opacity-20"` in HTML |
 </BsTable>
 
-In Alpha 2, try your components with your system’s forced colors mode enabled. Bootstrap has added styles for controls, borders, and focus indicators in that mode.
+Be sure to also review your projects with system forced colors mode enabled if you’re on Windows. We’ve added additional styles for controls, borders, and focus indicators while in Alpha 2 to better support users who require high contrast interfaces.
 
 See the [v6 migration guide](https://getbootstrap.com/docs/6.0/guides/migration/) and [forced colors guide](https://getbootstrap.com/docs/6.0/getting-started/accessibility/#forced-colors) for details.
 

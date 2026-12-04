@@ -63,7 +63,7 @@ Buttons just might be one of the most powerful Sass components in Bootstrap 6. P
 <button type="button" class="btn-subtle theme-${color}">${themeColorTitle(color)}</button>
 <button type="button" class="btn-text theme-${color}">${themeColorTitle(color)}</button>`)} />
 
-Building those variants with our new [theme system](/2026/08/21/bootstrap-6-colors/) took some work, but what we landed on feels super powerful for folks to customize—a series of interconnected Sass maps and mixins that work together to generate styles for every variant.
+Building those variants with our new [theme system](/2026/12/04/bootstrap-6-colors/) took some work, but what we landed on feels super powerful for folks to customize—a series of interconnected Sass maps and mixins that work together to generate styles for every variant.
 
 Like all other components, `_button.scss` starts with a `$button-tokens` Sass map for all the CSS variables we use. There are also separate `$button-link-tokens` and `$button-styled-tokens` maps for the link and styled variants. Button sizes are also a Sass map, `$button-sizes`, that works in conjunction with the variants map to generate styles for each size.
 
