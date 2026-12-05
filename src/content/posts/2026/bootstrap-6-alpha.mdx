@@ -22,6 +22,9 @@ import ThemePairings from '../../../components/shortcodes/ThemePairings.astro'
 import ThemeComponents from '../../../components/shortcodes/ThemeComponents.astro'
 import GithubUser from '../../../components/shortcodes/GithubUser.astro'
 import PostSeries from '../../../components/shortcodes/PostSeries.astro'
+import { getPostSlug, sortedPosts } from '../../../libs/content'
+
+export const colorsPost = sortedPosts.find(post => post.id === '2026/bootstrap-6-colors')
 
 Today we’re releasing the first alpha version of Bootstrap 6, a major overhaul to the project that modernizes and expands one of the most prolific open source design systems of all time. It’s been incredibly fun and rewarding to work on this over the past year, and I’m excited to share it with you.
 
@@ -197,6 +200,8 @@ The `$radius` line is worth calling out, too. Our radius scale is derived from a
 This gives us the most flexible system possible using both Sass and CSS, with the advantage of customizing either before or after compilation. Update global tokens in the browser, and downstream components update in real time. This is a massive improvement over v5’s hybrid Sass-CSS system, and one I hope you’ll love.
 
 <TokenPlayground />
+
+{colorsPost && <p>For a closer look at the palette, theme tokens, and color modes, read <a href={`/${getPostSlug(colorsPost)}/`}>Expanded colors and revamped theming</a>.</p>}
 
 ## Prefixes
 
