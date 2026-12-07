@@ -6,16 +6,8 @@ import { getConfig } from "../../libs/config";
 const site = getConfig();
 const config: NavigationConfig = {
   activeSection: "blog",
-  brandHref: `${site.main}/`,
   showVersion: false,
-  homeHref: `${site.main}/`,
-  docsHref: `${site.main}/docs/${site.docs_version}/getting-started/install/`,
-  examplesHref: `${site.main}/docs/${site.docs_version}/examples/`,
-  iconsHref: site.icons,
   blogHref: "/",
-  githubHref: site.github_org,
-  openCollectiveHref: site.opencollective,
-  xHref: `https://x.com/${site.x}`,
   currentVersion: site.docs_version,
   currentVersionHref: `${site.main}/docs/${site.docs_version}/`,
   previousVersions: [
