@@ -39,7 +39,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@eslint/js": "^10.0.1",
     "@pagefind/component-ui": "^1.6.0",
-    "@twbs/bui": "^0.1.14",
+    "@twbs/bui": "^0.1.18",
     "astro": "^7.4.13",
     "astro-og-canvas": "^0.13.3",
     "autoprefixer": "^10.7.0",
