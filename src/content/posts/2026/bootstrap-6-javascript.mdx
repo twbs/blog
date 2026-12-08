@@ -3,24 +3,60 @@ author: mdo
 date: "2026-08-21T00:00:00Z"
 title: "Bootstrap 6: JavaScript plugins"
 category: Bootstrap 6
-description: "Bootstrap 6 JavaScript: ESM-only plugins, TypeScript source, and a rewritten ScrollSpy."
+description: "Bootstrap 6 moves to ES modules and ships its own types, with updates to ScrollSpy, overlays, and more."
 keywords:
   - bootstrap
   - release
 draft: true
 ---
 
+import Example from '@twbs/bui/components/Example'
 import PostSeries from '../../../components/shortcodes/PostSeries.astro'
+
+Bootstrap 6 ships JavaScript as ES modules and includes its own TypeScript declarations. We’ve also rebuilt ScrollSpy, moved overlay positioning to Floating UI, and added a small plugin for toggling classes and attributes.
 
 <PostSeries current="javascript" />
 
-Bootstrap 6’s JavaScript was modernized from the ground up: plugins are ESM-only, the source is TypeScript with shipped type declarations, and ScrollSpy was rewritten on `IntersectionObserver`.
+## Load Bootstrap as a module
 
-- **ESM-only plugins.** There’s no UMD bundle and no `window.bootstrap` global anymore. What this means for you depends entirely on how you use our JavaScript, so here are the three cases. If you only use data attributes like `data-bs-toggle`, add `type="module"` to your script tag and you’re done—everything else keeps working. If you call our APIs from a CDN build, switch to an explicit import: `import { Tooltip } from './bootstrap.bundle.min.js'`. And if you use a bundler like Vite, Webpack, or Parcel, nothing changes at all—`import { Tooltip } from 'bootstrap'` works as before, and now tree shakes properly thanks to `sideEffects` metadata in `package.json`.
-- **TypeScript.** Our source is `.ts` now, and we ship our own type declarations, so you can delete `@types/bootstrap` from your dependencies. Deep imports like `bootstrap/js/src/alert.js` still resolve.
+If you use Bootstrap through data attributes, load the bundled script with `type="module"`. To call a plugin yourself, import it by name. For example, here’s how to replace `window.bootstrap.Toast` in a page that loads Bootstrap directly.
 
-One plugin got a full rewrite worth calling out: **ScrollSpy**. It no longer polls scroll position. Instead it uses `IntersectionObserver` with a single activation line, so the highlighted section is always the one you’re actually reading, including at the very top and bottom of a page where the old implementation used to get confused. There’s a new `topMargin` option to move that line below a sticky navbar, and with smooth scrolling on, clicking a link now restores the URL hash and moves focus to the target section—so it works for keyboard and screen reader users too, not just mouse users.
+```html
+<script type="module">
+  import { Toast } from './bootstrap.bundle.min.js'
 
-{/* TODO(js): expand this into a full JS plugins post — cover Floating UI powering
-    Menu, Tooltip, and Popover; the new Toggler plugin; and the Dialog/Drawer
-    DialogBase lifecycle. Currently seeded from the "Modernized tech stack" section. */}
+  const toast = Toast.getOrCreateInstance(document.querySelector('#savedToast'))
+  toast.show()
+</script>
+```
+
+The bundle includes Floating UI and Vanilla Calendar Pro. If you load the standalone build directly in a browser, provide an import map so it can resolve those packages. With a bundler, import from `bootstrap` as usual. You can also import a single plugin, such as `bootstrap/js/dist/toast.js`, to include just that plugin and its dependencies. [See the JavaScript setup options.](https://getbootstrap.com/docs/6.0/getting-started/javascript/)
+
+## Types come with Bootstrap
+
+The plugins are written in TypeScript and the npm package includes declarations for the main entry point and individual plugins. If you installed `@types/bootstrap` for v5, remove it when you upgrade. Your editor can now read the types for a plugin’s methods and options straight from the package.
+
+## ScrollSpy follows an activation line
+
+ScrollSpy now uses `IntersectionObserver` to track sections as they cross an activation line. Use `topMargin` to move that line below a sticky header. With smooth scrolling enabled, clicking a navigation link updates the URL fragment and moves focus to the target after scrolling settles. [Try the ScrollSpy demos.](https://getbootstrap.com/docs/6.0/components/scrollspy/)
+
+## Menus and overlays
+
+Floating UI positions Menu, Tooltip, and Popover. If you used Dropdown’s direction classes, set `data-bs-placement` on the Menu trigger instead. For example, use `data-bs-placement="top"` in place of `.dropup`. Alpha 2 also opens submenus in place below `576px` or inside scrolling menus. [See Menu placement and submenus.](https://getbootstrap.com/docs/6.0/components/menu/#submenus)
+
+Dialog and Drawer share a JavaScript base and use the native `<dialog>` element. If your code removes a Drawer after closing it, wait for `hidden.bs.drawer` or `await drawer.hide()` so its exit transition and backdrop can finish first. [See the Alpha 2 overlay changes.](https://getbootstrap.com/docs/6.0/guides/migration/#dialog-and-drawer)
+
+## A small plugin for small toggles
+
+Use Toggler when a button just needs to add or remove a class or attribute. This example switches a preview’s background with the same `.bg-2` utility you can use elsewhere.
+
+<Example code={`<button class="btn-outline theme-secondary" type="button"
+        data-bs-toggle="toggler" data-bs-target="#togglerPreview">
+  Toggle preview background
+</button>
+<div id="togglerPreview" class="border rounded-3 p-3 mt-3"
+     data-bs-attribute="class" data-bs-value="bg-2">
+  Preview
+</div>`} />
+
+If you’re upgrading from v5, check the [JavaScript changes in the migration guide](https://getbootstrap.com/docs/6.0/guides/migration/#javascript) for plugin renames and API changes.

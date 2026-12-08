@@ -16,9 +16,7 @@ import ComponentWall from '../../../components/shortcodes/ComponentWall.astro'
 import PostSeries from '../../../components/shortcodes/PostSeries.astro'
 import { themeColors, themeColorTitle } from '../../../libs/theme-colors'
 
-[Bootstrap 6 is here with the fist alpha release!](/2026/08/21/bootstrap-6-alpha/) We’re on our third post in the series, and we’re taking a look at all our new and improved components. We’ll cover everything from new aesthetics, generative variants, the use of more native HTML elements, some new CSS strategies, and various dependencies.
-
-Heads up though, we won't be covering any form components here yet—those will come later.
+Bootstrap 6 rebuilds some familiar components on native HTML and CSS. Dialog and Drawer use `<dialog>`, Accordions use `<details>`, and Carousel uses CSS scroll snap. We’ve also expanded what you can do with buttons, menus, and navigation.
 
 <PostSeries current="components" />
 
@@ -31,7 +29,7 @@ Honestly, nearly every component has been touched in some way, and many of them 
 Brand new components, or completely rewritten components, in v6 include:
 
 - **Avatar** with sizes, status indicators, and `.avatar-stack` for grouped avatars
-- **Chip** for tags and tokens (along with a Chip Input that we'll cover in the upcoming forms post).
+- **Chips** for displaying tags and tokens.
 - **Dialog** replaces Modal with native `<dialog>` element (including its native `showModal()`, `show()`, and `close()` APIs), plus new transition effects and styles.
 - **Drawer**, like Dialog, replaces Offcanvas and is built on a shared architecture with Dialog.
 - **Menu** replaces Dropdown with Floating UI for placement, submenu support, new styles, new options, and more.
@@ -65,7 +63,7 @@ Buttons just might be one of the most powerful Sass components in Bootstrap 6. P
 <button type="button" class="btn-subtle theme-${color}">${themeColorTitle(color)}</button>
 <button type="button" class="btn-text theme-${color}">${themeColorTitle(color)}</button>`)} />
 
-Building those variants with our new [theme system](/2026/08/21/bootstrap-6-colors/) took some work, but what we landed on feels super powerful for folks to customize—a series of interconnected Sass maps and mixins that work together to generate styles for every variant.
+Building those variants with our new [theme system](/2026/12/08/bootstrap-6-colors/) took some work, but what we landed on feels super powerful for folks to customize—a series of interconnected Sass maps and mixins that work together to generate styles for every variant.
 
 Like all other components, `_button.scss` starts with a `$button-tokens` Sass map for all the CSS variables we use. There are also separate `$button-link-tokens` and `$button-styled-tokens` maps for the link and styled variants. Button sizes are also a Sass map, `$button-sizes`, that works in conjunction with the variants map to generate styles for each size.
 
@@ -293,7 +291,7 @@ Autoplay changed too, and the new behavior is stricter. It’s opt-in via `data-
 
 ## Dialog and Drawer
 
-Dialog and Drawer are native `<dialog>` elements now, so the browser supplies the backdrop, the focus trap, and the inert top layer. Both components utilize some shared JavaScript code and shared base styles. Dialog also uses the native `showModal()` for true modal behavior.
+Dialog and Drawer share styles and JavaScript built around the native `<dialog>` element. When opened with `showModal()`, the dialog moves to the browser’s top layer and the rest of the page becomes inert.
 
 Compared to v5, visually the header, body, and footer are the same chrome Modal had, just renamed and buttoned up a bit. Markup has been streamlined as a result of the native `<dialog>` element. Style-wise, the most notable change will be the blurred `::backdrop` for added contrast.
 
@@ -303,7 +301,7 @@ Compared to v5, visually the header, body, and footer are the same chrome Modal 
     <button type="button" class="btn-close" aria-label="Close"></button>
   </div>
   <div class="dialog-body">
-    <p>This is a native dialog element. It uses the browser’s built-in modal behavior for accessibility and focus management.</p>
+    <p>This static preview shows the dialog’s header, body, and footer.</p>
   </div>
   <div class="dialog-footer">
     <button type="button" class="btn-solid theme-secondary">Close</button>
@@ -315,7 +313,7 @@ Dialogs come with more options via classes now:
 
 - Transition the dialog with a slide up or slide down effect with the `.dialog-slide-down` or `.dialog-slide-up` modifier classes.
 - Switch between the default modal behavior (where the background is non-interactive) to non-modal behavior with `data-bs-modal="false"` on the trigger button.
-- Make a fullscreen dialog with the `.dialog-fullscreen` modifier class
+- Make a fullscreen dialog with `.dialog-fullscreen` or use `.dialog-2xl` for a dialog up to `1440px` wide.
 
 All of that is shown in the examples below.
 
@@ -344,9 +342,9 @@ All of that is shown in the examples below.
     </button>
   </div>
 
-  <dialog class="dialog" id="defaultDialog">
+  <dialog class="dialog" id="defaultDialog" aria-labelledby="defaultDialogLabel">
     <div class="dialog-header">
-      <h1 class="dialog-title">Default dialog</h1>
+      <h1 class="dialog-title" id="defaultDialogLabel">Default dialog</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -358,9 +356,9 @@ All of that is shown in the examples below.
     </div>
   </dialog>
 
-  <dialog class="dialog dialog-slide-down" id="slideDownDialog"><!--[!code highlight]-->
+  <dialog class="dialog dialog-slide-down" id="slideDownDialog" aria-labelledby="slideDownDialogLabel"><!--[!code highlight]-->
     <div class="dialog-header">
-      <h1 class="dialog-title">Slide down</h1>
+      <h1 class="dialog-title" id="slideDownDialogLabel">Slide down</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -372,9 +370,9 @@ All of that is shown in the examples below.
     </div>
   </dialog>
 
-  <dialog class="dialog dialog-slide-up" id="slideUpDialog"><!--[!code highlight]-->
+  <dialog class="dialog dialog-slide-up" id="slideUpDialog" aria-labelledby="slideUpDialogLabel"><!--[!code highlight]-->
     <div class="dialog-header">
-      <h1 class="dialog-title">Slide up</h1>
+      <h1 class="dialog-title" id="slideUpDialogLabel">Slide up</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -386,9 +384,9 @@ All of that is shown in the examples below.
     </div>
   </dialog>
 
-  <dialog class="dialog" id="modalDialog">
+  <dialog class="dialog" id="modalDialog" aria-labelledby="modalDialogLabel">
     <div class="dialog-header">
-      <h1 class="dialog-title">Modal dialog</h1>
+      <h1 class="dialog-title" id="modalDialogLabel">Modal dialog</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -399,9 +397,9 @@ All of that is shown in the examples below.
     </div>
   </dialog>
 
-  <dialog class="dialog" id="nonModalDialog">
+  <dialog class="dialog" id="nonModalDialog" aria-labelledby="nonModalDialogLabel">
     <div class="dialog-header">
-      <h1 class="dialog-title">Non-modal dialog</h1>
+      <h1 class="dialog-title" id="nonModalDialogLabel">Non-modal dialog</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -412,9 +410,9 @@ All of that is shown in the examples below.
     </div>
   </dialog>
 
-  <dialog class="dialog dialog-fullscreen" id="fullscreenDialog"><!--[!code highlight]-->
+  <dialog class="dialog dialog-fullscreen" id="fullscreenDialog" aria-labelledby="fullscreenDialogLabel"><!--[!code highlight]-->
     <div class="dialog-header">
-      <h1 class="dialog-title">Fullscreen dialog</h1>
+      <h1 class="dialog-title" id="fullscreenDialogLabel">Fullscreen dialog</h1>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
     <div class="dialog-body">
@@ -437,7 +435,7 @@ Drawer shares its show and hide lifecycle with Dialog through a common `DialogBa
   </div>
 </dialog>`} />
 
-Drawers behave just like Dialogs, but they have a different placement, transition, and backdrop styling. They also come with unique modifiers for side placements, as well as sheet-style bottom positioning.
+Drawers can open from either side or as a bottom sheet. In Alpha 2, Dialog and Drawer compensate for scrollbar space while the page is locked, and Drawer backdrops fade out when you close them. [See the overlay migration notes.](https://getbootstrap.com/docs/6.0/guides/migration/#dialog-and-drawer)
 
 <Example full toggleMarkup code={`<div class="d-flex flex-wrap justify-content-center gap-2">
   <button class="btn-solid theme-primary" type="button" data-bs-toggle="drawer" data-bs-target="#drawerExample" aria-controls="drawerExample">
@@ -564,9 +562,9 @@ Like Tooltips and Popovers, Menus now position with Floating UI instead of the d
   </button>
 </div>`} />
 
-Positioning for menus has also been updated. We’ve removed directional modifier classes—`.dropstart`, `.dropend`, and `.dropup`. Admittedly, this was a strange approach to begin with. Instead, use `data-bs-placement` to control direction instead (for example, `.dropup` becomes `data-bs-placement="top"`).
+Set `data-bs-placement` on the Menu trigger to control its placement. For example, replace `.dropup` with `data-bs-placement="top"`.
 
-Big news for Menus, we now have [submenu support](https://getbootstrap.com/docs/6.0/components/menu/#submenus). Add nested menus—no need for additional data attributes, just wrap a `.menu-item` in a `.submenu`, then add another `.menu` inside.
+To add a [submenu](https://getbootstrap.com/docs/6.0/components/menu/#submenus), wrap a `.menu-item` and its nested `.menu` in a `.submenu`. In Alpha 2, submenus open in place below `576px` or inside scrolling menus. Use the Back item to return to the parent menu.
 
 <Example full toggleMarkup class="d-flex justify-content-center overflow-visible" code={`<button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
     With submenus
@@ -817,10 +815,8 @@ And for something like a button with menu, we can imagine custom web component v
 </b-menu-toggle>
 ```
 
-None of this is built, and it's not a complete guarantee that we go this route, but some form of web component support feels inevitable and super useful as more beginners get into development, especially with the help of AI tools.
+These examples are ideas for what we could build later in v6. The components available in Alpha 2 use the HTML shown throughout this post.
 
 ---
 
-Thanks for reading! This post is super long, and it still doesn’t cover all the component updates we made in v6. Please, please visit the [v6.0.0 migration guide](https://getbootstrap.com/docs/6.0/guides/migration/) to see a complete list of changes with context.
-
-Stay tuned for the next post, too!
+Upgrading an existing project? See the [component changes in the v6 migration guide](https://getbootstrap.com/docs/6.0/guides/migration/#components) for class renames, markup changes, and plugin updates.
