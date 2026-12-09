@@ -136,6 +136,40 @@ export function getPostDescription(post: Post): string | undefined {
   return lede ? truncateAtWord(lede, META_DESCRIPTION_MAX_LENGTH) : undefined
 }
 
+const RSS_EXCERPT_MAX_LENGTH = 1200
+
+export function getPostExcerpt(post: Post): string[] {
+  const body = stripMdxSyntax(post.body ?? '')
+    .replace(/<!--[^]*?-->/g, '')
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm, '')
+  const paragraphs: string[] = []
+  let remaining = RSS_EXCERPT_MAX_LENGTH
+
+  for (const block of body.trim().split(/\r?\n\s*\r?\n/)) {
+    // Skip headings, lists, blockquotes, and standalone HTML or MDX components.
+    if (/^\s*(?:#{1,6}\s|(?:[-+*]|\d+[.)])\s|[>{]|<\/?[A-Za-z][\w.-]*[\s/>])/.test(block)) {
+      continue
+    }
+
+    const text = markdownToPlainText(block)
+    if (!text) {
+      continue
+    }
+
+    if (text.length > remaining) {
+      if (paragraphs.length === 0) {
+        paragraphs.push(truncateAtWord(text, remaining))
+      }
+      break
+    }
+
+    paragraphs.push(text)
+    remaining -= text.length
+  }
+
+  return paragraphs.length === 0 && post.data.description ? [post.data.description] : paragraphs
+}
+
 const WORDS_PER_MINUTE = 200
 
 /** Rounded-up minutes to read the post, for the byline on post pages. */
