@@ -56,7 +56,7 @@
     "pagefind": "^1.6.0",
     "postcss-prefix-custom-properties": "^0.1.0",
     "rehype-autolink-headings": "^7.1.0",
-    "sass": "^1.108.2",
+    "sass": "^2.3.0",
     "sharp": "^0.35.5",
     "sirv-cli": "^3.0.1",
     "stylelint": "16.26.1",
